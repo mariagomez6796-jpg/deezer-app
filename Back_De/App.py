@@ -68,13 +68,13 @@ def agregar_cancion():
     data = request.json
     canciones = data.get("canciones", [])
 
-    # 🔒 Validar límite
+    # Validar límite
     if len(canciones) > MAX_CANCIONES:
         return jsonify({
             "error": "Máximo 10 canciones"
         }), 400
 
-    # 🔄 REEMPLAZAR playlist completa
+    # REEMPLAZAR playlist completa
     playlists[1] = canciones
 
     return jsonify({
