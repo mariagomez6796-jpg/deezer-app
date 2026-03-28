@@ -7,6 +7,7 @@ import { PlaylistView } from "@/components/playlist-view"
 import { HeroSection } from "@/components/hero-section"
 import type { Track } from "@/lib/types"
 import { ListMusic, Music, Loader2 } from "lucide-react"
+import { ErrorMessage } from "@/components/ui/ErrorMessage"
 
 type View = "search" | "playlist"
 
@@ -18,6 +19,15 @@ export default function Home() {
   const [searchedArtist, setSearchedArtist] = useState("")
   const [view, setView] = useState<View>("search")
   const [hasSearched, setHasSearched] = useState(false)
+  const [error, setError] = useState("")
+
+  const showError = (msg: string) => {
+  setError("")
+  requestAnimationFrame(() => {
+    setError(msg)
+    setTimeout(() => setError(""), 3000)
+  })
+}
 
   const handleSearch = useCallback(async (query: string) => {
     setIsLoading(true)
@@ -45,10 +55,20 @@ export default function Home() {
     const next = new Set(prev)
 
     if (next.has(track.id)) {
+      // quitar selección
       next.delete(track.id)
+
       setPlaylist((pl) => pl.filter((t) => t.id !== track.id))
     } else {
+      //  validar límite
+      if (playlist.length >= 10) {
+        showError("Solo puedes agregar máximo 10 canciones")
+        return prev //  esto mantiene el estado y la animación correcta
+      }
+
+      // agregar selección
       next.add(track.id)
+
       setPlaylist((pl) => {
         const exists = pl.some((t) => t.id === track.id)
         if (exists) return pl
@@ -58,7 +78,7 @@ export default function Home() {
 
     return next
   })
-}, [])
+}, [playlist])
 
   const handleRemoveTrack = useCallback((id: number) => {
     setPlaylist((pl) => pl.filter((t) => t.id !== id))
@@ -69,9 +89,33 @@ export default function Home() {
     })
   }, [])
 
-  const handleCreatePlaylist = () => {
+  const handleCreatePlaylist = async () => {
+  try {
+    const res = await fetch("http://localhost:3001/playlist/add", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        canciones: playlist,
+      }),
+    })
+
+    const data = await res.json()
+
+    if (!res.ok) {
+      alert(data.error) // límite alcanzado
+      return
+    }
+
+    // Si todo salió bien
     setView("playlist")
+
+  } catch (error) {
+    console.error(error)
+    alert("Error al conectar con el servidor")
   }
+}
 
   const handleBack = () => {
     setView("search")
@@ -81,6 +125,10 @@ export default function Home() {
     <main className="min-h-screen bg-background relative overflow-hidden">
       {/* Subtle background texture */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,_var(--primary),_transparent)] opacity-[0.03] pointer-events-none" />
+
+      <div className="fixed top-5 right-5 z-50">
+      {error && <ErrorMessage message={error} />}
+      </div>
 
       <div className="relative max-w-4xl mx-auto px-5 py-10 sm:py-16">
         {view === "search" ? (

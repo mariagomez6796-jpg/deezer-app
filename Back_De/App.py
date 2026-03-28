@@ -57,6 +57,35 @@ def get_artist():
 
     return jsonify(lista)
 
+MAX_CANCIONES = 10
+
+playlists = {
+    1:[]
+}
+
+@app.route("/playlist/add", methods=["POST"])
+def agregar_cancion():
+    data = request.json
+    canciones = data.get("canciones", [])
+
+    # 🔒 Validar límite
+    if len(canciones) > MAX_CANCIONES:
+        return jsonify({
+            "error": "Máximo 10 canciones"
+        }), 400
+
+    # 🔄 REEMPLAZAR playlist completa
+    playlists[1] = canciones
+
+    return jsonify({
+        "mensaje": "Playlist actualizada",
+        "total": len(playlists[1])
+    })
+
+@app.route("/playlist", methods=["GET"])
+def ver_playlist():
+    return jsonify(playlists[1])
+
 # Ejecutar servidor
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=3001, debug=True)

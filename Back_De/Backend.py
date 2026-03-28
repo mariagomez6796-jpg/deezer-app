@@ -1,4 +1,5 @@
 import requests
+from flask import Flask, request
 
 # Pedir artista
 artista = input("Escribe el nombre del artista: ")
@@ -37,3 +38,4 @@ print("\nTu Playlist:\n")
 
 for song in playlist:
     print(song)
+
