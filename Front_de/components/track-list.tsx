@@ -10,7 +10,7 @@ interface TrackListProps {
   selectedIds: Set<number>
   onToggleTrack: (track: Track) => void
 }
-
+// Función auxiliar para convertir segundos a formato mm:ss
 function formatDuration(seconds: number) {
   const mins = Math.floor(seconds / 60)
   const secs = seconds % 60
@@ -18,9 +18,12 @@ function formatDuration(seconds: number) {
 }
 
 export function TrackList({ tracks, selectedIds, onToggleTrack }: TrackListProps) {
+  // Guarda el id de la canción que se está reproduciendo (preview)
   const [playingId, setPlayingId] = useState<number | null>(null)
+  // Referencia al audio que se está reproduciendo
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
+ // Función para reproducir / pausar el preview de Deezer
   const handlePreview = (e: React.MouseEvent, track: Track) => {
     e.stopPropagation()
     if (playingId === track.id) {
@@ -31,6 +34,7 @@ export function TrackList({ tracks, selectedIds, onToggleTrack }: TrackListProps
     if (audioRef.current) {
       audioRef.current.pause()
     }
+     // Crea un nuevo audio con el preview que viene de Deezer
     const audio = new Audio(track.preview)
     audio.crossOrigin = "anonymous"
     audioRef.current = audio
@@ -52,7 +56,7 @@ export function TrackList({ tracks, selectedIds, onToggleTrack }: TrackListProps
         <span className="w-12" />
       </div>
 
-      {/* Tracks */}
+      {/* Lista de canciones */}
       <div className="flex flex-col gap-0.5 mt-1">
         {tracks.map((track, index) => {
           const isSelected = selectedIds.has(track.id)
@@ -68,7 +72,7 @@ export function TrackList({ tracks, selectedIds, onToggleTrack }: TrackListProps
               }`}
               style={{ animationDelay: `${Math.min(index * 0.03, 0.5)}s` }}
             >
-              {/* Index / Play indicator */}
+              {/* Número de la canción o animación si está sonando */}
               <span className="w-10 text-center text-sm tabular-nums text-muted-foreground">
                 {isPlaying ? (
                   <span className="flex items-center justify-center gap-0.5">
@@ -122,7 +126,7 @@ export function TrackList({ tracks, selectedIds, onToggleTrack }: TrackListProps
                 {formatDuration(track.duration)}
               </span>
 
-              {/* Select indicator */}
+              {/* Indicador visual si está seleccionada */}
               <span className="w-12 flex items-center justify-center">
                 {isSelected ? (
                   <span className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center shadow-lg shadow-primary/30">

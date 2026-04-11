@@ -1,3 +1,5 @@
+// Sirve como contrato para que todo el proyecto use la misma estructura
+
 export interface Track {
   id: number
   title: string

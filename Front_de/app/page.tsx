@@ -12,15 +12,17 @@ import { ErrorMessage } from "@/components/ui/ErrorMessage"
 type View = "search" | "playlist"
 
 export default function Home() {
-  const [tracks, setTracks] = useState<Track[]>([])
-  const [playlist, setPlaylist] = useState<Track[]>([])
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
-  const [isLoading, setIsLoading] = useState(false)
+  const [tracks, setTracks] = useState<Track[]>([])// Canciones que devuelve la búsqueda
+  const [playlist, setPlaylist] = useState<Track[]>([])// Canciones seleccionadas por el usuario
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set()) // IDs seleccionados
+  const [isLoading, setIsLoading] = useState(false) // Indicador de carga
   const [searchedArtist, setSearchedArtist] = useState("")
   const [view, setView] = useState<View>("search")
   const [hasSearched, setHasSearched] = useState(false)
   const [error, setError] = useState("")
 
+
+// Mostrar error por 3 segundos
   const showError = (msg: string) => {
   setError("")
   requestAnimationFrame(() => {
@@ -33,9 +35,10 @@ export default function Home() {
     setIsLoading(true)
     setHasSearched(true)
     try {
+      // Petición al route de Next que conecta con Flask
       const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`)
       const data = await res.json()
-
+ // Guardar canciones obtenidas
       if (!data.tracks) {
         setTracks([])
       } else {
@@ -50,6 +53,7 @@ export default function Home() {
     }
   }, [])
 
+//seleccionar o deseleccionar canción, y agregar o quitar de la playlist según corresponda
   const handleToggleTrack = useCallback((track: Track) => {
   setSelectedIds((prev) => {
     const next = new Set(prev)
@@ -79,7 +83,7 @@ export default function Home() {
     return next
   })
 }, [playlist])
-
+//eliminar canción de la playlist y quitar selección
   const handleRemoveTrack = useCallback((id: number) => {
     setPlaylist((pl) => pl.filter((t) => t.id !== id))
     setSelectedIds((prev) => {
@@ -88,7 +92,7 @@ export default function Home() {
       return next
     })
   }, [])
-
+//crear playlist en el backend y mostrar vista de playlist
   const handleCreatePlaylist = async () => {
   try {
     const res = await fetch("http://localhost:3001/playlist/add", {
@@ -131,10 +135,11 @@ export default function Home() {
       </div>
 
       <div className="relative max-w-4xl mx-auto px-5 py-10 sm:py-16">
+        // Vista de búsqueda
         {view === "search" ? (
           <>
             <HeroSection />
-
+//barra de busqueda con indicador de carga integrado
             <SearchBar onSearch={handleSearch} isLoading={isLoading} />
 
             {/* Floating playlist bar */}

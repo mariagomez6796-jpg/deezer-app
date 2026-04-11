@@ -10,13 +10,13 @@ interface PlaylistViewProps {
   onBack: () => void
   onRemoveTrack: (id: number) => void
 }
-
+// Función para convertir segundos a formato mm:ss
 function formatDuration(seconds: number) {
   const mins = Math.floor(seconds / 60)
   const secs = seconds % 60
   return `${mins}:${secs.toString().padStart(2, "0")}`
 }
-
+// Función para calcular duración total de la playlist
 function formatTotalDuration(seconds: number) {
   const hours = Math.floor(seconds / 3600)
   const mins = Math.floor((seconds % 3600) / 60)
@@ -28,6 +28,7 @@ function formatTotalDuration(seconds: number) {
 }
 
 export function PlaylistView({ tracks, onBack, onRemoveTrack }: PlaylistViewProps) {
+    // Suma la duración de todas las canciones para obtener la duración total de la playlist
   const totalDuration = tracks.reduce((acc, track) => acc + track.duration, 0)
   const [playingId, setPlayingId] = useState<number | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -56,7 +57,7 @@ export function PlaylistView({ tracks, onBack, onRemoveTrack }: PlaylistViewProp
 
   return (
     <div className="w-full max-w-3xl mx-auto animate-slide-up">
-      {/* Back button */}
+      {/* Botón para regresar a la búsqueda */}
       <button
         onClick={onBack}
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8 group"
@@ -67,7 +68,7 @@ export function PlaylistView({ tracks, onBack, onRemoveTrack }: PlaylistViewProp
 
       {/* Playlist header */}
       <div className="relative flex flex-col sm:flex-row items-center sm:items-end gap-6 mb-10 p-8 rounded-3xl bg-card/50 border border-border/50 overflow-hidden">
-        {/* Ambient background */}
+        {/* Aquí se muestran hasta 4 portadas de álbum como collage */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--primary)_0%,_transparent_50%)] opacity-[0.06] pointer-events-none" />
 
         <div className="relative w-44 h-44 rounded-2xl bg-card border border-border flex items-center justify-center flex-shrink-0 shadow-2xl shadow-background/50 overflow-hidden">

@@ -4,8 +4,9 @@
 import { useState } from "react";
 
 export default function SearchBar({ onSearch, isLoading }: any) {
+  // Estado para guardar lo que el usuario escribe
   const [query, setQuery] = useState("");
-
+// Función que se ejecuta al presionar el botón Buscar
   const handleSearch = () => {
     if (!query) return;
     onSearch(query);
@@ -13,6 +14,7 @@ export default function SearchBar({ onSearch, isLoading }: any) {
 
   return (
     <div>
+      {/* Input para que el usuario escriba el nombre del artista */}
       <input
         type="text"
         placeholder="Buscar artista..."
